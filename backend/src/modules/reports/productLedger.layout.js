@@ -105,7 +105,7 @@ const buildProductStatement = (result, company) => {
     return {
         name: result.name,
         title,
-        company: { name: company?.company_name || 'BatteryPOS', code: company?.company_code || 'POS' },
+        company: { name: company?.company_name || 'NexoraEnergy', code: company?.company_code || 'POS' },
         columns,
         metrics,
         details,

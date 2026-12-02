@@ -58,7 +58,7 @@ export const WorkspaceLayout = ({ children }) => {
                     {children}
                 </main>
                 <footer className="px-9 pb-5 text-xs text-slate-500">
-                    BatteryPOS · Amounts in BDT · Quantities in PCS
+                    NexoraEnergy · Amounts in BDT · Quantities in PCS
                 </footer>
             </div>
             {passwordOpen && <ChangePasswordDialog onClose={() => setPasswordOpen(false)} />}

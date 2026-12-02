@@ -9,7 +9,9 @@ const LoginPage = () => {
             <div className="hidden w-1/2 flex-col justify-between p-14 text-white lg:flex">
                 <div className="flex items-center gap-3 text-xl font-bold">
                     <Zap className="text-emerald-300" />
-                    Battery<span className="font-normal text-emerald-300">POS</span>
+                    <span>
+                        Nexora<span className="font-normal text-emerald-300">Energy</span>
+                    </span>
                 </div>
                 <div>
                     <span className="mb-6 inline-block rounded-full border border-white/20 px-3 py-1 text-xs text-emerald-200">
@@ -34,7 +36,7 @@ const LoginPage = () => {
                 >
                     <div className="mb-10 flex items-center gap-2 font-bold text-pine lg:hidden">
                         <Zap />
-                        BatteryPOS
+                        NexoraEnergy
                     </div>
                     <h2 className="text-3xl font-semibold tracking-tight">Welcome back</h2>
                     <p className="mb-8 mt-2 text-sm text-slate-500">Sign in to your business workspace.</p>

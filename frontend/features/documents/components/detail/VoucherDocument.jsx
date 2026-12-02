@@ -7,7 +7,7 @@ export const VoucherDocument = ({ kind, document: d, company, party, warehouse }
         <div className="print-document">
             <div className="mb-6 flex items-start justify-between border-b pb-5">
                 <div>
-                    <h2 className="text-xl font-semibold">{company?.company_name || 'BatteryPOS'}</h2>
+                    <h2 className="text-xl font-semibold">{company?.company_name || 'NexoraEnergy'}</h2>
                     <p className="mt-1 text-xs text-slate-500">{company?.address}</p>
                     <h3 className="mt-4 text-lg">{config.singular}</h3>
                     <p className="mt-2 text-sm font-medium">{party?.name}</p>

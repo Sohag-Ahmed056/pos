@@ -1,0 +1,96 @@
+name: CI/CD to cPanel (FTPS)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  ci:
+    name: Check, Test & Build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: |
+            backend/package-lock.json
+            frontend/package-lock.json
+
+      - name: Install backend & frontend dependencies
+        run: npm run install:all
+
+      - name: Run backend architecture & syntax checks
+        run: npm run check
+
+      - name: Run unit & model tests
+        run: npm test
+
+      - name: Build production frontend
+        run: npm run build
+
+      - name: Prepare Passenger restart marker
+        if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch'
+        run: |
+          mkdir -p backend/tmp
+          date -u +"%Y-%m-%dT%H:%M:%SZ" > backend/tmp/restart.txt
+
+      - name: Upload deployable bundle
+        if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v4
+        with:
+          name: pos-release
+          path: |
+            backend/package.json
+            backend/package-lock.json
+            backend/src/
+            backend/tmp/restart.txt
+            frontend/dist/
+          retention-days: 1
+
+  deploy:
+    name: Deploy to cPanel via FTPS
+    needs: ci
+    if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download deployable bundle
+        uses: actions/download-artifact@v4
+        with:
+          name: pos-release
+          path: release
+
+      - name: Sync files to cPanel over FTPS
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          port: 21
+          local-dir: ./release/
+          server-dir: ./
+          exclude: |
+            **/.git*
+            backend/.env
+            backend/node_modules/**
+            backend/node_modules
+            backend/uploads/**
+            backend/passenger.log
+            backend/stderr.log
+
+      - name: Verify /health endpoint
+        run: |
+          if [ -n "${{ secrets.APP_HEALTH_URL }}" ]; then
+            sleep 5
+            curl -fsS "${{ secrets.APP_HEALTH_URL }}"
+          fi

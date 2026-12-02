@@ -10,7 +10,9 @@ export const Sidebar = ({ user, sections, open, onClose, onChangePassword, onSig
                 <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-300 text-ink">
                     <Zap size={22} />
                 </div>
-                Battery<span className="-ml-1 font-normal text-emerald-300">POS</span>
+                <span>
+                    Nexora<span className="font-normal text-emerald-300">Energy</span>
+                </span>
                 <button
                     type="button"
                     className="ml-auto lg:hidden"
